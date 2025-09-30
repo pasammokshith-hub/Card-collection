@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🎴 Card Collection</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 {
+      color: #333;
+    }
+    form {
+      margin-bottom: 20px;
+    }
+    input, select, button {
+      padding: 10px;
+      margin: 5px;
+      font-size: 14px;
+    }
+    #cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .card {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      font-size: 16px;
+      position: relative;
+    }
+    .card span {
+      font-weight: bold;
+    }
+    .delete-btn {
+      background: crimson;
+      color: white;
+      border: none;
+      padding: 5px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12px;
+      position: absolute;
+      top: 5px;
+      right: 5px;
+    }
+    .delete-btn:hover {
+      background: darkred;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎴 Card Collection</h1>
+
+  <form id="cardForm">
+    <select id="suit">
+      <option value="">--Select Suit--</option>
+      <option value="Hearts">♥ Hearts</option>
+      <option value="Diamonds">♦ Diamonds</option>
+      <option value="Clubs">♣ Clubs</option>
+      <option value="Spades">♠ Spades</option>
+    </select>
+    <input type="text" id="value" placeholder="Enter Value (e.g. Ace, 2, King)" />
+    <button type="submit">Add Card</button>
+  </form>
+
+  <div id="cards"></div>
+
+  <script>
+    let cards = [];
+    let nextId = 1;
+
+    const form = document.getElementById("cardForm");
+    const suitInput = document.getElementById("suit");
+    const valueInput = document.getElementById("value");
+    const cardsDiv = document.getElementById("cards");
+
+    // Render all cards
+    function renderCards() {
+      cardsDiv.innerHTML = "";
+      if (cards.length === 0) {
+        cardsDiv.innerHTML = "<p>No cards added yet.</p>";
+        return;
+      }
+
+      cards.forEach(card => {
+        const cardDiv = document.createElement("div");
+        cardDiv.className = "card";
+        cardDiv.innerHTML = `
+          <span>${card.value} of ${card.suit}</span>
+          <button class="delete-btn" onclick="deleteCard(${card.id})">Delete</button>
+        `;
+        cardsDiv.appendChild(cardDiv);
+      });
+    }
+
+    // Add card
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+      const suit = suitInput.value;
+      const value = valueInput.value.trim();
+
+      if (!suit || !value) {
+        alert("Please select a suit and enter a value!");
+        return;
+      }
+
+      const newCard = { id: nextId++, suit, value };
+      cards.push(newCard);
+      renderCards();
+
+      suitInput.value = "";
+      valueInput.value = "";
+    });
+
+    // Delete card
+    function deleteCard(id) {
+      cards = cards.filter(card => card.id !== id);
+      renderCards();
+    }
+
+    // Expose deleteCard to window (for inline onclick)
+    window.deleteCard = deleteCard;
+
+    // Initial render
+    renderCards();
+  </script>
+
+</body>
+</html>
